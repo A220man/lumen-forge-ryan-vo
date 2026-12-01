@@ -42,3 +42,28 @@ async def test_auth_demo_mode(monkeypatch):
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         response = await client.get("/health")
         assert response.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_auth_me_demo_mode(monkeypatch):
+    """Test that /api/v1/auth/me returns demo user when OIDC issuer is None."""
+    from app.core.auth import create_access_token
+    from app.core import config as config_mod
+    from fastapi.security import OAuth2PasswordBearer
+
+    # Patch the singleton settings
+    settings = config_mod.settings
+    settings.oidc_issuer_url = None
+    settings.jwt_secret = "demo-secret"
+
+    # create a demo token
+    token = create_access_token({"sub": "demo-user"})
+
+    # Test the /auth/me endpoint
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        data = response.json()
+        assert data["user"] == "demo"
+        assert data["mode"] == "demo"
