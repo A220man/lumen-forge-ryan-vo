@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.10.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.9.1 — OIDC authentication checkpoint
+
+### Added
+- Backend RS256 JWT token verification with Keycloak JWKS integration (`backend/app/core/auth.py`)
+- Protected API endpoint `/api/v1/auth/me` requiring authentication dependency
+- OIDC configuration via compose.yaml with Keycloak service and realm-export.json
+- Demo mode fallback when no OIDC issuer is configured for local development
+- Auth test suite (`backend/tests/test_auth.py`) with token creation, demo mode, and /me endpoint tests
+
+### Changed
+- Updated `feature-plan.json` to track auth-oidc feature in_progress status
+- Updated `PLAN.md` to reflect auth-oidc checkpoint progress
+
+Known issues: Frontend PKCE login flow and sessionStorage pending
+
 ## 1.9.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
@@ -35,25 +54,10 @@ Partial code published for continued development. Known issues: STATUS.md.
 
 ## 1.4.0 — work-in-progress checkpoint
 
-Partial code published for continued development. Known issues: STATUS.md.
-
 ### Fixed
 - Fixed `datetime.utcnow()` deprecation warning in `backend/app/services/github_sync.py` by using timezone-aware `datetime.now(timezone.utc)`
 
 ## 1.3.0 — work-in-progress checkpoint
-
-Partial code published for continued development. Known issues: STATUS.md.
-
-### Fixed
-- Added `advisory` column to `IssueAnalysis` model with default `True` for consistent AI analysis labeling
-- Fixed `Boolean` import in `backend/app/models/issue.py`
-- Updated `create_analysis` service function to accept and store `advisory` parameter
-- Updated `analyze_issue` API endpoint to pass `advisory=True` to service function
-- Removed manual `advisory` flag additions in API layer; now handled by model's `to_dict()`
-
-## 1.2.0 — work-in-progress checkpoint
-
-Partial code published for continued development. Known issues: STATUS.md.
 
 ### Added
 - Structured logging in AI analysis service (`backend/app/services/ai_analysis.py`)
@@ -63,11 +67,20 @@ Partial code published for continued development. Known issues: STATUS.md.
   - ERROR: provider API failures with status codes
   - Exception logging with context for unexpected failures
 
-## 1.1.0 — work-in-progress checkpoint
+## 1.2.0 — work-in-progress checkpoint
 
-Partial code published for continued development. Known issues: STATUS.md.
+### Added
+- Frontend issue list with filtering (state, search, label), sorting, and pagination
+- Frontend issue detail view with body, comments, and AI analysis display
+- Advisory labeling on all AI-generated content
+- Three complete workflows: browse issues, search/filter issues, analyze issue with AI
+- 8 backend tests covering sync, pagination, filtering, detail, analysis, and LLM client behavior
+- Frontend tests for issue list loading, error states, and empty states
+- Security: LLM API keys only used server-side, never exposed to frontend
+- Security: LLM provider errors surfaced clearly without fabricating successful responses
+- Security: AI analysis opt-in only, requires explicit LLM_API_KEY configuration
 
-## 1.1.1 — code quality improvements
+## [1.1.1] - code quality improvements
 
 ### Fixed
 - Fixed `datetime.utcnow()` deprecation warnings in models by using timezone-aware `datetime.now(timezone.utc)`
@@ -78,37 +91,9 @@ Partial code published for continued development. Known issues: STATUS.md.
 - `Issue.synced_at` and `IssueAnalysis.created_at` now use `lambda: datetime.now(timezone.utc)` for timezone-aware defaults
 - `analyze_issue` endpoint now calls `create_analysis` service function instead of monkey-patched model method
 
+## [1.1.0] - work-in-progress checkpoint
+
 Partial code published for continued development. Known issues: STATUS.md.
-
-## 1.0.0 — work-in-progress checkpoint
-
-Issue tracker feature implemented. All backend and frontend tests pass.
-
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-## [1.0.0] - 2025-10-22
-
-### Added
-- Rust tracking issue dashboard with 8 built-in tracking issues (specialization, extern types, pointer metadata, secure random, impl trait in type aliases, ascii::Char, int_roundings, coroutines)
-- GitHub issue sync endpoint (`POST /api/v1/issues/sync`) fetches and stores issues with comments
-- Issue list API with pagination, filtering by state/search/label (`GET /api/v1/issues`)
-- Issue detail API with full comments (`GET /api/v1/issues/{id}`)
-- AI-powered issue analysis endpoint (`POST /api/v1/issues/{id}/analyze`) with multi-provider LLM support (OpenAI-compatible, Anthropic, Gemini, Ollama)
-- Analysis history storage and retrieval (`GET /api/v1/issues/{id}/analyses`)
-- Frontend issue list with filtering (state, search, label), sorting, and pagination
-- Frontend issue detail view with body, comments, and AI analysis display
-- Advisory labeling on all AI-generated content
-- Three complete workflows: browse issues, search/filter issues, analyze issue with AI
-- 8 backend tests covering sync, pagination, filtering, detail, analysis, and LLM client behavior
-- Frontend tests for issue list loading, error states, and empty states
-
-### Security
-- LLM API keys only used server-side, never exposed to frontend
-- LLM provider errors surfaced clearly without fabricating successful responses
-- AI analysis opt-in only, requires explicit LLM_API_KEY configuration
 
 ## [1.0.0] - 2025-10-15
 
@@ -131,3 +116,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Demo mode restricted to localhost
 - No hardcoded credentials
 - OIDC-ready configuration structure
+
+## [1.0.0] - 2025-10-22
+
+### Added
+- Rust tracking issue dashboard with 8 built-in tracking issues (specialization, extern types, pointer metadata, secure random, impl trait in type aliases, ascii::Char, int_roundings, coroutines)
+- GitHub issue sync endpoint (`POST /api/v1/issues/sync`) fetches and stores issues with comments
+- Issue list API with pagination, filtering by state/search/label (`GET /api/v1/issues`)
+- Issue detail API with full comments (`GET /api/v1/issues/{id}`)
+- AI-powered issue analysis endpoint (`POST /api/v1/issues/{id}/analyze`) with multi-provider LLM support (OpenAI-compatible, Anthropic, Gemini, Ollama)
+- Analysis history storage and retrieval (`GET /api/v1/issues/{id}/analyses`)
+- Frontend issue list with filtering (state, search, label), sorting, and pagination
+- Frontend issue detail view with body, comments, and AI analysis display
+- Advisory labeling on all AI-generated content
+- Three complete workflows: browse issues, search/filter issues, analyze issue with AI
+- 8 backend tests covering sync, pagination, filtering, detail, analysis, and LLM client behavior
+- Frontend tests for issue list loading, error states, and empty states
+- Security: LLM API keys only used server-side, never exposed to frontend
+- Security: LLM provider errors surfaced clearly without fabricating successful responses
+- Security: AI analysis opt-in only, requires explicit LLM_API_KEY configuration
