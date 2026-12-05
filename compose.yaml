@@ -4,62 +4,74 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: lumen-forge-backend
-    ports:
-      - "127.0.0.1:8000:8000"
-    volumes:
-      - backend_data:/app/data
     environment:
-      - DATABASE_URL=sqlite+aiosqlite:///./data/app.db
-      - DEBUG=false
-      - OIDC_ISSUER_URL=http://keycloak:8080/realms/lumen-forge
-      - OIDC_CLIENT_ID=lumen-forge-client
-      - OIDC_CLIENT_SECRET=lumen-forge-client-secret
+    - DATABASE_URL=sqlite+aiosqlite:///./data/app.db
+    - DEBUG=false
+    - OIDC_ISSUER_URL=http://keycloak:8080/realms/lumen-forge
+    - OIDC_CLIENT_ID=lumen-forge-client
+    - OIDC_CLIENT_SECRET=lumen-forge-client-secret
     healthcheck:
-      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/health', timeout=2).raise_for_status()"]
       interval: 30s
-      timeout: 3s
-      start_period: 10s
       retries: 3
+      start_period: 10s
+      test:
+      - CMD
+      - python
+      - -c
+      - import httpx; httpx.get('http://localhost:8000/health', timeout=2).raise_for_status()
+      timeout: 3s
+    ports:
+    - 127.0.0.1:8000:8000
     restart: unless-stopped
-
+    volumes:
+    - backend_data:/app/data
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: lumen-forge-frontend
-    ports:
-      - "127.0.0.1:3000:80"
     depends_on:
       backend:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost/health"]
       interval: 30s
-      timeout: 3s
-      start_period: 5s
       retries: 3
+      start_period: 5s
+      test:
+      - CMD
+      - wget
+      - -qO-
+      - http://localhost/health
+      timeout: 3s
+    ports:
+    - 127.0.0.1:3000:80
     restart: unless-stopped
-
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0.2
+    command:
+    - start-dev
     container_name: lumen-forge-keycloak
     environment:
-      - KEYCLOAK_ADMIN=admin
-      - KEYCLOAK_ADMIN_PASSWORD=admin
-      - KC_DB=sqlite
-      - KC_DB_SCHEMA=public
-    ports:
-      - "127.0.0.1:8080:8080"
-    command:
-      - start-dev
+    - KEYCLOAK_ADMIN=admin
+    - KEYCLOAK_ADMIN_PASSWORD=admin
+    - KC_DB=sqlite
+    - KC_DB_SCHEMA=public
+    - KEYCLOAK_IMPORT=/opt/keycloak/data/import/realm/realm-export.json
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s
-      timeout: 3s
-      start_period: 10s
       retries: 3
+      start_period: 10s
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://localhost:8080/health
+      timeout: 3s
+    image: quay.io/keycloak/keycloak:26.0.2
+    ports:
+    - 127.0.0.1:8080:8080
     restart: unless-stopped
-
+    volumes:
+    - - ./realm/realm-export.json:/opt/keycloak/data/import/realm/realm-export.json
 volumes:
   backend_data:
     driver: local
