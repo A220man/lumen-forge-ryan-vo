@@ -115,6 +115,20 @@ def _verify_token_rs256(token: str, rsa_key: tuple) -> dict:
 _jwks_data = _fetch_jwks()
 
 
+async def _ensure_jwks_fetched() -> bool:
+    """Ensure JWKS data is available; fetch lazily if not yet.
+
+    Returns True if JWKS data is available, False otherwise.
+    """
+    global _jwks_data, _jwks_fetched
+    if _jwks_fetched:
+        return bool(_jwks_data)
+    # Try to fetch JWKS on demand
+    _jwks_data = _fetch_jwks()
+    _jwks_fetched = True
+    return bool(_jwks_data)
+
+
 async def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
     """Validate Keycloak JWT token and return user info.
 
@@ -138,9 +152,13 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
                 detail="Invalid token: missing key ID (kid)",
             )
 
-        # Look up the matching RSA key from the cached JWKS
+        # Look up the matching RSA key from the cached JWKS;
+        # fetch lazily if not yet available.
         rsa_key = _get_rsa_key_from_jwks(_jwks_data, kid) if _jwks_data else None
-
+        if rsa_key is None:
+            # Key not found in cached JWKS; try fetching JWKS lazily first.
+            jwks_available = await _ensure_jwks_fetched()
+            rsa_key = _get_rsa_key_from_jwks(_jwks_data, kid) if _jwks_data else None
         if rsa_key is None:
             # Key not found in cached JWKS; raise a clear error rather than
             # silently falling back to HS256 with the client secret.
