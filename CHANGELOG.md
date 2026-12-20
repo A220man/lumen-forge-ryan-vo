@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.12.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
@@ -95,10 +99,6 @@ Partial code published for continued development. Known issues: STATUS.md.
 - Removed monkey-patching of `IssueAnalysis` model in API layer; now uses proper service functions from `github_sync.py`
 - Cleaned up unused imports in `backend/app/api/issues.py`
 
-### Changed
-- `Issue.synced_at` and `IssueAnalysis.created_at` now use `lambda: datetime.now(timezone.utc)` for timezone-aware defaults
-- `analyze_issue` endpoint now calls `create_analysis` service function instead of monkey-patched model method
-
 ## [1.1.0] - work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
@@ -143,3 +143,19 @@ Partial code published for continued development. Known issues: STATUS.md.
 - Security: LLM API keys only used server-side, never exposed to frontend
 - Security: LLM provider errors surfaced clearly without fabricating successful responses
 - Security: AI analysis opt-in only, requires explicit LLM_API_KEY configuration
+## 1.12.0 — OIDC authentication checkpoint (this round)
+
+### Added
+- Backend auth API (`backend/app/api/auth.py`) implements PKCE login initiation, callback token exchange, and logout with both demo and production modes
+- Backend `get_current_user` validates Keycloak RS256 JWT tokens via JWKS cache with lazy fetch
+- Demo mode fallback when `OIDC_ISSUER_URL` is not configured
+- Frontend auth hook (`frontend/src/auth.ts`) with `sessionStorage` token management, `login()`, `logout()`, and `useAuth()` hook
+- Frontend login redirect to Keycloak authorization URL with PKCE code_challenge S256
+- Protected API endpoints require authentication dependency
+
+### Changed
+- Updated `PLAN.md` auth-oidc status to `in_progress`
+- Updated `feature-plan.json` to reflect auth-oidc progress
+- Backward-compatible: existing demo mode tests continue to pass
+
+Known issues: Frontend PKCE callback token exchange and protected route integration pending
