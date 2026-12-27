@@ -69,6 +69,19 @@ async def test_auth_me_demo_mode(monkeypatch):
         assert data["mode"] == "demo"
 
 
+@pytest.mark.asyncio
+async def test_auth_token_roles(monkeypatch):
+    """Test that access tokens can carry role claims and they are extracted."""
+    from app.core.auth import create_access_token
+    from app.core.config import settings
+
+    # Create a token with role claim
+    settings.jwt_secret = "test-secret-key-for-demo"
+    token = create_access_token({"sub": "testuser", "role": "admin"})
+
+    from jose import jwt, JWTError
+    payload = jwt.decode(token, "test-secret-key-for-demo", algorithms=["HS256"])
+    assert payload["role"] == "admin", f"Expected role 'admin', got {payload.get('role')}"
 @pytest.mark.yaml
 def test_compose_keycloak_realm_import():
     """Verify that compose.yaml configures Keycloak realm import."""

@@ -176,7 +176,12 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN, detail="Invalid token"
             )
-        return {"user": user}
+        # Extract roles from JWT payload (Keycloak puts them in realm_access.roles
+        # or as a top-level "role" claim for simplicity)
+        roles = payload.get("role", payload.get("realm_access", {}).get("roles", []))
+        if isinstance(roles, str):
+            roles = [roles]
+        return {"user": user, "roles": roles}
 
     except HTTPException:
         raise
