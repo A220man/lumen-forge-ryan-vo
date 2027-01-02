@@ -1,6 +1,6 @@
 Metadata-Version: 2.4
 Name: lumen-forge-ryan-vo
-Version: 1.8.0
+Version: 1.14.0
 Summary: AI/ML developer tool for tracking and analyzing Rust compiler issues
 Author-email: Ryan Vo <ryandtvo@gmail.com>
 Maintainer-email: Ryan Vo <ryandtvo@gmail.com>
@@ -31,7 +31,7 @@ Dynamic: license-file
 
 # lumen-forge-ryan-vo — Ryan Vo
 
-Current version: `1.8.0`.
+Current version: `1.14.0`.
 
 > Work in progress. This checkpoint may be incomplete or fail tests. See PLAN.md and STATUS.md before use.
 
